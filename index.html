@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 电子书阅读助手</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/upload.css">
+  <link rel="stylesheet" href="css/reader.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <!-- 跳过导航（无障碍） -->
+  <a href="#main-content" class="skip-link">跳到主要内容</a>
+
+  <div id="app">
+    <!-- ========== 首页：上传页 ========== -->
+    <section id="upload-page" class="page active">
+      <div class="upload-container">
+        <h1 class="upload-title">AI 电子书阅读助手</h1>
+        <p class="upload-subtitle">上传 EPUB，开始智能阅读</p>
+
+        <div id="upload-zone" class="upload-zone" role="button" tabindex="0"
+             aria-label="拖拽 EPUB 文件到此处或点击选择文件">
+          <div class="upload-zone__content">
+            <svg class="upload-zone__icon" width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M24 6L24 30M24 6L16 14M24 6L32 14" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M8 28V38C8 40.2 9.8 42 12 42H36C38.2 42 40 40.2 40 38V28" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <p class="upload-zone__text">拖拽 EPUB 文件到此处</p>
+            <p class="upload-zone__or">或</p>
+            <button class="upload-zone__btn" tabindex="-1">点击选择文件</button>
+            <p class="upload-zone__hint">仅支持 .epub，最大 50MB</p>
+          </div>
+          <input type="file" id="file-input" accept=".epub" hidden>
+        </div>
+
+        <!-- 上传进度条（初始隐藏） -->
+        <div id="upload-progress" class="upload-progress hidden">
+          <div class="upload-progress__info">
+            <span id="progress-filename" class="upload-progress__filename"></span>
+            <span id="progress-percent" class="upload-progress__percent">0%</span>
+          </div>
+          <div class="upload-progress__track">
+            <div id="progress-fill" class="upload-progress__fill"></div>
+          </div>
+          <p id="progress-stage" class="upload-progress__stage">正在上传...</p>
+        </div>
+
+        <!-- 错误横幅（初始隐藏） -->
+        <div id="upload-error" class="upload-error hidden" role="alert">
+          <span class="upload-error__icon">⚠</span>
+          <span id="upload-error-msg" class="upload-error__msg"></span>
+          <button id="upload-error-close" class="upload-error__close" aria-label="关闭">✕</button>
+        </div>
+
+        <!-- 重试按钮（初始隐藏） -->
+        <button id="upload-retry-btn" class="btn btn--outline btn--retry hidden">
+          ↻ 重试
+        </button>
+      </div>
+    </section>
+
+    <!-- ========== 阅读页 ========== -->
+    <section id="reader-page" class="page">
+      <!-- 顶栏 -->
+      <header id="topbar" class="topbar" role="banner">
+        <div class="topbar__left">
+          <button id="toc-toggle-btn" class="topbar__icon-btn" aria-label="折叠目录" title="目录">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3 5H17M3 10H17M3 15H17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <span id="topbar-book-title" class="topbar__book-name"></span>
+        </div>
+        <span id="topbar-chapter-title" class="topbar__chapter-title"></span>
+        <div class="topbar__right">
+          <button id="ai-toggle-btn" class="topbar__icon-btn" aria-label="AI 助手" title="AI 助手">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M10 2L12.5 7.5L18 8.5L13.5 12.5L14.5 18L10 15L5.5 18L6.5 12.5L2 8.5L7.5 7.5L10 2Z"
+                    stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+            <span class="topbar__ai-label">AI 助手</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 三栏布局 -->
+      <div id="reader-layout" class="reader-layout">
+        <!-- 目录栏 -->
+        <aside id="toc-sidebar" class="toc-sidebar" role="navigation" aria-label="章节目录">
+          <div class="toc-sidebar__header">
+            <span class="toc-sidebar__title">目录</span>
+          </div>
+          <nav id="toc-list" class="toc-list" aria-label="章节列表"></nav>
+          <div id="toc-empty" class="toc-empty hidden">此书无章节目录</div>
+        </aside>
+
+        <!-- 正文区 -->
+        <main id="main-content" class="reader-content" aria-live="polite">
+          <div id="content-placeholder" class="content-placeholder">
+            <div class="content-placeholder__icon">
+              <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M8 8H44L56 20V56H8V8Z" stroke="var(--gray-400)" stroke-width="2"/>
+                <path d="M44 8V20H56" stroke="var(--gray-400)" stroke-width="2"/>
+                <path d="M20 34H44M20 42H36" stroke="var(--gray-400)" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <p class="content-placeholder__text">选择章节开始阅读</p>
+          </div>
+          <article id="chapter-content" class="chapter-content hidden"></article>
+          <div id="content-skeleton" class="content-skeleton hidden" aria-hidden="true"></div>
+          <div id="content-error" class="content-error hidden" role="alert"></div>
+        </main>
+
+        <!-- AI 面板 -->
+        <aside id="ai-panel" class="ai-panel" role="complementary" aria-label="AI 阅读助手">
+          <!-- Tab 栏 -->
+          <div class="ai-panel__tabs" role="tablist" aria-label="AI 功能">
+            <button class="ai-panel__tab active" role="tab" aria-selected="true"
+                    data-tab="guide" id="tab-guide">导读</button>
+            <button class="ai-panel__tab" role="tab" aria-selected="false"
+                    data-tab="questions" id="tab-questions">问题</button>
+            <button class="ai-panel__tab" role="tab" aria-selected="false"
+                    data-tab="suggestions" id="tab-suggestions">建议</button>
+          </div>
+
+          <!-- Tab 内容区 -->
+          <div class="ai-panel__content">
+            <!-- 导读 Tab -->
+            <div id="panel-guide" class="ai-panel__tab-content active" role="tabpanel" aria-labelledby="tab-guide">
+              <div id="guide-initial" class="ai-panel__initial">
+                <p class="ai-panel__initial-text">为当前章节生成导读，帮助理解核心观点</p>
+                <button id="guide-generate-btn" class="btn btn--primary btn--lg">生成导读</button>
+              </div>
+              <div id="guide-loading" class="ai-panel__loading hidden" role="status" aria-live="polite"></div>
+              <div id="guide-results" class="hidden"></div>
+              <div id="guide-error" class="ai-panel__error-state hidden" role="alert"></div>
+            </div>
+
+            <!-- 问题 Tab -->
+            <div id="panel-questions" class="ai-panel__tab-content" role="tabpanel" aria-labelledby="tab-questions">
+              <div id="questions-initial" class="ai-panel__initial">
+                <p class="ai-panel__initial-text">生成思考问题，加深阅读体验</p>
+                <button id="questions-generate-btn" class="btn btn--primary btn--lg">生成思考问题</button>
+              </div>
+              <div id="questions-loading" class="ai-panel__loading hidden" role="status" aria-live="polite"></div>
+              <div id="questions-results" class="hidden"></div>
+              <div id="questions-error" class="ai-panel__error-state hidden" role="alert"></div>
+            </div>
+
+            <!-- 建议 Tab -->
+            <div id="panel-suggestions" class="ai-panel__tab-content" role="tabpanel" aria-labelledby="tab-suggestions">
+              <div class="ai-panel__suggestion-form">
+                <textarea id="suggestion-input" class="suggestion-input"
+                          placeholder="输入你的阅读目的或想解决的问题"
+                          rows="3" aria-label="阅读目的输入"></textarea>
+                <button id="suggestions-submit-btn" class="btn btn--primary btn--full"
+                        disabled>提交</button>
+              </div>
+              <div id="suggestions-loading" class="ai-panel__loading hidden" role="status" aria-live="polite"></div>
+              <div id="suggestions-results" class="hidden"></div>
+              <div id="suggestions-error" class="ai-panel__error-state hidden" role="alert"></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 移动端遮罩层 -->
+        <div id="overlay-backdrop" class="overlay-backdrop hidden" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- Toast 通知容器 -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- 移动端底部 AI 面板抽屉 -->
+    <div id="mobile-ai-drawer" class="mobile-ai-drawer hidden" aria-hidden="true">
+      <div class="mobile-ai-drawer__handle"></div>
+      <div class="mobile-ai-drawer__header">
+        <span class="mobile-ai-drawer__title">AI 助手</span>
+        <button id="mobile-ai-close" class="mobile-ai-drawer__close" aria-label="关闭 AI 面板">✕</button>
+      </div>
+      <div id="mobile-ai-content" class="mobile-ai-drawer__content"></div>
+    </div>
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script type="module" src="js/utils.js"></script>
+  <script type="module" src="js/store.js"></script>
+  <script type="module" src="js/mockData.js"></script>
+  <script type="module" src="js/mockApi.js"></script>
+  <script type="module" src="js/upload.js"></script>
+  <script type="module" src="js/reader.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

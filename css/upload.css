@@ -1,0 +1,220 @@
+/* ============================================================
+   AI 电子书阅读助手 — 上传页样式
+   遵循设计文档 3.1 节
+   ============================================================ */
+
+/* ── 上传页容器 ── */
+.upload-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+}
+
+.upload-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--gray-900);
+  margin-bottom: var(--space-2);
+}
+
+.upload-subtitle {
+  font-size: var(--font-size-body);
+  color: var(--gray-500);
+  margin-bottom: var(--space-8);
+}
+
+/* ── 上传区（设计文档 3.1.2）── */
+.upload-zone {
+  width: 100%;
+  max-width: var(--upload-zone-max-width);
+  height: var(--upload-zone-height);
+  border: 2px dashed var(--gray-300);
+  border-radius: var(--radius-xl);
+  background: var(--gray-50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-normal),
+    background var(--transition-normal),
+    transform var(--transition-normal);
+  outline: none;
+}
+
+.upload-zone:hover,
+.upload-zone:focus-visible {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.upload-zone.drag-over {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  transform: scale(1.01);
+}
+
+.upload-zone.has-error {
+  border-color: var(--error);
+  background: var(--error-bg);
+}
+
+.upload-zone__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  pointer-events: none;
+}
+
+.upload-zone__icon {
+  color: var(--gray-400);
+  margin-bottom: var(--space-1);
+}
+
+.upload-zone__text {
+  font-size: var(--font-size-body);
+  color: var(--gray-700);
+  font-weight: var(--font-weight-medium);
+}
+
+.upload-zone__or {
+  font-size: var(--font-size-base);
+  color: var(--gray-400);
+}
+
+.upload-zone__btn {
+  font-size: var(--font-size-base);
+  color: var(--primary);
+  font-weight: var(--font-weight-medium);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  transition: background var(--transition-fast);
+  pointer-events: auto;
+}
+
+.upload-zone__btn:hover {
+  background: var(--primary-light);
+}
+
+.upload-zone__hint {
+  font-size: var(--font-size-sm);
+  color: var(--gray-400);
+  margin-top: var(--space-1);
+}
+
+/* ── 上传进度条（设计文档 3.1.3 / 3.1.4）── */
+.upload-progress {
+  width: 100%;
+  max-width: var(--upload-zone-max-width);
+  margin-top: var(--space-6);
+  text-align: left;
+}
+
+.upload-progress__info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-2);
+}
+
+.upload-progress__filename {
+  font-size: var(--font-size-base);
+  color: var(--gray-700);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 75%;
+}
+
+.upload-progress__percent {
+  font-size: var(--font-size-base);
+  color: var(--primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.upload-progress__track {
+  width: 100%;
+  height: 6px;
+  background: var(--gray-100);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.upload-progress__fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 3px;
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+.upload-progress__stage {
+  font-size: var(--font-size-base);
+  color: var(--gray-500);
+  margin-top: var(--space-2);
+  text-align: center;
+}
+
+/* ── 错误横幅（设计文档 4.6）── */
+.upload-error {
+  width: 100%;
+  max-width: var(--upload-zone-max-width);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--error-bg);
+  border: 1px solid var(--error);
+  border-left-width: 4px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  animation: slideDown 0.3s ease;
+}
+
+.upload-error__icon {
+  font-size: var(--font-size-body);
+  flex-shrink: 0;
+}
+
+.upload-error__msg {
+  flex: 1;
+  font-size: var(--font-size-base);
+  color: var(--error);
+  text-align: left;
+}
+
+.upload-error__close {
+  font-size: var(--font-size-base);
+  color: var(--error);
+  padding: var(--space-1);
+  flex-shrink: 0;
+  opacity: 0.7;
+  transition: opacity var(--transition-fast);
+}
+
+.upload-error__close:hover {
+  opacity: 1;
+}
+
+/* ── 动画 ── */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── 通用隐藏 ── */
+.hidden {
+  display: none !important;
+}
